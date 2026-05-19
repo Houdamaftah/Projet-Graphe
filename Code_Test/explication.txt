@@ -1,0 +1,38 @@
+Règles :
+
+    Les lignes commençant par c sont des commentaires (ignorer).
+
+    Une ligne p n indique le nombre de sommets n.
+
+    Les lignes v id durée (ou v id durée nom) : chaque sommet (tâche). Le sujet dit v suivi de l’id et de la durée. Parfois un nom. À adapter.
+
+    Les lignes a source destination : chaque arc (contrainte de précédence).
+
+Attention : Dans votre code actuel, vous supposez un format différent (première ligne n m, puis lignes id durée nom, puis arcs). Il faut changer la fonction charger_graphe pour lire le vrai format DIMACS.
+
+
+
+
+8. Vérification avec les instances fournies
+
+    Test : sondage (9 tâches) → durée min = 43, tâches critiques = T1, T3, T4, T6, T8, T9.
+
+    ordo30 → durée min = 54
+
+    ordo120 → durée min = 95
+
+    ordo300000 → durée min = 1 350 000
+
+Pour ordo300000, votre code doit être efficace (pas de double boucle O(n²)). La méthode backward_pass temporaire ci-dessus est linéaire.
+
+
+
+
+
+Ce que vous devez rendre
+
+    Code source bien commenté (un seul fichier .c ou plusieurs).
+
+    Fichier results.txt généré pour chaque instance.
+
+    Dans le rapport final (2 pages) : mode d’emploi, résultats obtenus (temps CPU pour les grosses instances), éventuelles améliorations.
