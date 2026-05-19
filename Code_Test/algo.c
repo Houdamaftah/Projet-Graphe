@@ -3,6 +3,15 @@
 #include <string.h>
 #include "ordonnancement.h"
 
+
+// Fonction d'aide pour ajouter un arc orienté de src_idx vers dest_idx
+void ajouter_arc(struct graphe* G, int src_id, int dest_id) {
+     struct succ* nouveau = malloc(sizeof(struct succ));
+    
+     nouveau->ind_succ = dest_id;
+     nouveau->suivant = G->som[src_id].successeur; // Insertion en tête de liste
+     G->som[src_id].successeur = nouveau;
+}
 void liberer_graphe(struct graphe* G){
     if (G == NULL) return;
 
