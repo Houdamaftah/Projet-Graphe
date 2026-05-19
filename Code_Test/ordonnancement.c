@@ -1,10 +1,24 @@
-#include "ordonnancement.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include "ordonnancement.h"
 
 
 // ============================================================================
 // 1. CHARGEMENT DU GRAPHE AU FORMAT DIMACS
 // ============================================================================
+
+// Fonction d'aide pour ajouter un arc orienté de src_idx vers dest_idx
+void ajouter_arc(struct graphe* G, int src_id, int dest_id) {
+     struct succ* nouveau = malloc(sizeof(struct succ));
+     if (nouveau == NULL) {
+        fprintf(stderr, "Erreur d'allocation memoire pour l'arc.\n");
+        return;
+    }
+     nouveau->ind_succ = dest_id;
+     nouveau->suivant = G->som[src_id].successeur; // Insertion en tête de liste
+     G->som[src_id].successeur = nouveau;
+}
 
 struct graphe* charger_graphe(char* nom_fichier) {
     // ouverture du fichier
@@ -83,14 +97,6 @@ struct graphe* charger_graphe(char* nom_fichier) {
 
 
 
-// Fonction d'aide pour ajouter un arc orienté de src_idx vers dest_idx
-void ajouter_arc(struct graphe* G, int src_id, int dest_id) {
-     struct succ* nouveau = malloc(sizeof(struct succ));
-
-     nouveau->ind_succ = dest_id;
-     nouveau->suivant = G->som[src_id].successeur; // Insertion en tête de liste
-     G->som[src_id].successeur = nouveau;
-}
 void liberer_graphe(struct graphe* G){
     if (G == NULL) return;
 
@@ -130,13 +136,13 @@ void calcul_niveaux(struct graphe* G) {
     for (int i = 1; i <= G->n; i++) {
         // Si la tâche n'a pas de contrainte (degré entrant egale à 0) ALORS elle dépend du Début
         if (G->som[i].degre_entrant == 0) {
-            ajouter_arc_interne(G, debut_id, i);
+            ajouter_arc(G, debut_id, i);
             G->som[i].degre_entrant = G->som[i].degre_entrant+1; // Elle a maintenant 'Début' comme prédécesseur
         }
 
         // Si la tâche n'a pas de successeur ALORS elle est reliée à la Fin
         if (G->som[i].successeur == NULL) {
-            ajouter_arc_interne(G, i, fin_id);
+            ajouter_arc(G, i, fin_id);
             G->som[fin_id].degre_entrant =  G->som[fin_id].degre_entrant+1 ; // 'Fin' possède alors un prédécesseur
         }
     }
@@ -190,7 +196,7 @@ void tri_niveaux(struct graphe* G, int* ordre_traitement) {
         }
     }
 
-    free(file);
+    free(f);
 
 }
 
@@ -322,8 +328,7 @@ void exporter_resultats(struct graphe* G, char* nom_fichier_sortie) {
             G->som[0].duree,         // Durée du sommet début
             G->som[0].plustot,       // date au plus tot
             G->som[0].plustard,      // date au plus tard
-            marge_deb,               // marge
-            marge_fin," " ;  // si la tache est critique
+            marge_deb, (marge_deb == 0) ? "OUI" : "NON") ;  // si la tache est critique
 
     // 2. Affichage des vraies tâches (de 1 à n)
     for (int i = 1; i <= G->n; i++) {
@@ -353,7 +358,7 @@ void exporter_resultats(struct graphe* G, char* nom_fichier_sortie) {
             G->som[fin_idx].plustot,
             G->som[fin_idx].plustard,
             marge_fin,
-            marge_fin," " ;
+            (marge_fin == 0) ? "OUI" : "NON") ;
 
     fclose(fichier);
     printf("Fichier '%s' genere avec succes !\n", nom_fichier_sortie);
