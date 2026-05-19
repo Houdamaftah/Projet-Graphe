@@ -1,15 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "ordonnancement.h"
+int main() {
 
-int main(int argc, char *argv[]) {
-   
-    char* fichier_entree = "probleme.txt";
+    char fichier_entree[100];
     char* fichier_sortie = "results.txt";
 
-   
-    printf("1. Lecture du fichier %s...\n", fichier_entree);
-    
+
+    printf("Entrez le nom du fichier a tester (ex: Sondage.txt) : ");
+    scanf("%99s", fichier_entree);
+
+    printf("\n1. Lecture du fichier %s...\n", fichier_entree);
     /* * Fonction : charger_graphe
      * Action   : Lit le fichier DIMACS, alloue le graphe et ses (n+2) sommets.
      * Retourne : Le graphe G rempli.
