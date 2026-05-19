@@ -1,65 +1,76 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include "ordonnancement.h"
 
 int main(int argc, char *argv[]) {
-    // Vérification que l'utilisateur a bien fourni une instance de test au lancement
-    if (argc != 2) {
-        printf("Usage : %s <fichier_instance_dimacs>\n", argv[0]);
+   
+    char* fichier_entree = "probleme.txt";
+    char* fichier_sortie = "results.txt";
+
+   
+    printf("1. Lecture du fichier %s...\n", fichier_entree);
+    
+    /* * Fonction : charger_graphe
+     * Action   : Lit le fichier DIMACS, alloue le graphe et ses (n+2) sommets.
+     * Retourne : Le graphe G rempli.
+     */
+    struct graphe* G = charger_graphe(fichier_entree);
+    if (G == NULL) {
+        printf("Erreur : Impossible de charger le graphe. Arret du programme.\n");
         return 1;
     }
 
-    // Déclenchement du chronomètre CPU
-    clock_t debut_cpu = clock();
+    // ========================================================================
+    // 2. PRÉPARATION DU GRAPHE (Connexion Début/Fin et Degrés entrants)
+    // ========================================================================
+    printf("Preparation du graphe (Calcul des niveaux )\n");
+    
+    /* * Fonction : calcul_niveaux
+     * Action   : Calcule les degrés entrants initiaux. Relie les tâches sans 
+     * prédécesseur au sommet 'Début' (0) et celles sans successeur à 'Fin'.
+     * Retourne : void (modifie le graphe G en mémoire).
+     */
+    calcul_niveaux(G);
 
-    // 1. Chargement et parsing de l'instance DIMACS
-    printf("1. Chargement du fichier %s...\n", argv[1]);
-    struct graphe* G = charger_graphe(argv[1]);
-    if (G == NULL) {
-        return 1; // Arrêt en cas d'erreur de lecture
-    }
-
-    // Allocation du tableau ordonné (S dans l'annexe) pour stocker le tri par niveaux
-    int* ordre_traitement = malloc((G->n + 2) * sizeof(int));
+    // Allocation du tableau pour l'ordre de traitement
+    // Taille = n tâches réelles + sommet Début + sommet Fin = G->n + 2
+    int total_sommets = G->n + 2;
+    int* ordre_traitement = malloc(total_sommets * sizeof(int));
     if (ordre_traitement == NULL) {
-        printf("Erreur d'allocation pour le tableau de tri.\n");
+        printf("Erreur d'allocation memoire pour le tri.\n");
         liberer_graphe(G);
         return 1;
     }
 
-    // 2. Établissement des liaisons virtuelles Début/Fin et calculs préparatoires
-    printf("2. Calcul des niveaux et preparation des sommets virtuels...\n");
-    calcul_niveaux(G);
-
-    // 3. Ordonnancement des tâches
-    printf("3. Tri par niveaux (Topologique)...\n");
+    
+    printf("Tri des taches\n");
+    
+    /* * Fonction : tri_niveaux
+     * Action   : Utilise la méthode de la file d'attente pour ordonner les tâches.
+     * Retourne : void (remplit le tableau 'ordre_traitement').
+     */
     tri_niveaux(G, ordre_traitement);
 
-    // 4. Exécution des passes de calculs temporels
-    printf("4. Calcul des dates au plus tot...\n");
+   
+    printf("Calcul des dates au plus tot\n");
     calculer_dates_au_plus_tot(G, ordre_traitement);
 
-    printf("5. Calcul des dates au plus tard...\n");
+    printf("alcul des dates au plus tard \n");
     calculer_dates_au_plus_tard(G, ordre_traitement);
 
-    // 6. Génération du fichier de synthèse de sortie
-    printf("6. Exportation vers le fichier results.txt...\n");
-    exporter_resultats(G, "results.txt");
+    
+    printf("Exportation vers %s \n", fichier_sortie);
+    
+    /* * Fonction : exporter_resultats
+     * Action   : Calcule les marges à la volée et écrit le tableau final.
+     * Retourne : void (crée un fichier sur le disque).
+     */
+    exporter_resultats(G, fichier_sortie);
 
-    // Calcul de la performance de l'algorithme
-    clock_t fin_cpu = clock();
-    double temps_cpu = ((double)(fin_cpu - debut_cpu)) / CLOCKS_PER_SEC;
-
-    // Affichage des informations de synthèse dans la console
-    printf("\n--- COMPTE-RENDU D'EXECUTION ---\n");
-    printf("Duree minimale globale du projet : %d unites de temps.\n", G->duree_min_proj);
-    printf("Temps d'execution de l'algorithme : %f secondes.\n", temps_cpu);
-    printf("--------------------------------\n");
-
-    // Libération complète pour éviter les fuites de mémoire (Valgrind OK)
+   
     free(ordre_traitement);
     liberer_graphe(G);
 
+    
     return 0;
 }
