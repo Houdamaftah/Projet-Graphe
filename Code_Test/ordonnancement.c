@@ -23,11 +23,8 @@ void ajouter_arc(struct graphe* G, int src_id, int dest_id) {
 
 struct graphe* charger_graphe(char* nom_fichier) {
     // ouverture du fichier
-    FILE* fp = fopen(nom_fichier, "r");
-    if (fp == NULL) {
-        fprintf(stderr, "%s non accessible\n", nom_fichier);
-        return NULL;
-    }
+    FILE* fp = stdin;
+
     // allocation de la structure principale
     struct graphe* G = malloc(sizeof(struct graphe));
     if (G == NULL) {
@@ -89,7 +86,6 @@ struct graphe* charger_graphe(char* nom_fichier) {
         }
     }
 
-    fclose(fp);
     return G;
 }
 
@@ -331,8 +327,9 @@ void exporter_resultats(struct graphe* G, char* nom_fichier_sortie) {
             G->som[0].plustard,      // date au plus tard
             marge_deb, (marge_deb == 0) ? "OUI" : "NON") ;  // si la tache est critique
 
-    // 2. Affichage des vraies tâches (de 1 à n)
-    for (int i = 1; i <= G->n; i++) {
+    // 2. Affichage des vraies tâches (limité aux 30 premières ou au max disponible)
+    int limite = (G->n < 30) ? G->n : 30;
+    for (int i = 1; i <= limite; i++) {
         int marge = G->som[i].plustard - G->som[i].plustot;
 
         //Construction du nom d'affichage à partir de l'id du sommet : Format "T1", "T2"...
