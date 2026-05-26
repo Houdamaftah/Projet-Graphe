@@ -8,13 +8,14 @@
 // 1. CHARGEMENT DU GRAPHE AU FORMAT DIMACS
 // ============================================================================
 
-// Fonction d'aide pour ajouter un arc orienté de src_idx vers dest_idx
+// Fonction d'aide pour ajouter un arc orienté de src_id vers dest_id
 void ajouter_arc(struct graphe* G, int src_id, int dest_id) {
      struct succ* nouveau = malloc(sizeof(struct succ));
      if (nouveau == NULL) {
         fprintf(stderr, "Erreur d'allocation memoire pour l'arc.\n");
         return;
     }
+    //insertion en tête de liste chaînée des successeursde src_id
      nouveau->ind_succ = dest_id;
      nouveau->suivant = G->som[src_id].successeur; // Insertion en tête de liste
      G->som[src_id].successeur = nouveau;
@@ -159,7 +160,7 @@ void tri_niveaux(struct graphe* G, int* ordre_traitement) {
 
 
     int tete = 0;// tete et queue sont deux compteurs pour gérer la file d'attente f
-    int queue = 0; // tete gere la sortie et queue gere l'entrée
+    int queue = 0; // tete gère la sortie et queue gere l'entrée
     int nb_traites = 0;
 
     // Le sommet Début (d'indice 0) n'a aucun prédécesseur donc on commence par ce sommet
