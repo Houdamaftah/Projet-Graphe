@@ -6,9 +6,6 @@ int main() {
     char fichier_entree[100];
     char* fichier_sortie = "results.txt";
 
-    //printf("Entrez le nom du fichier a tester (ex: Sondage.txt) : ");
-    // scanf("%99s", fichier_entree);
-    //printf("\n1. Lecture du fichier %s...\n", fichier_entree);
     /* * Fonction : charger_graphe
      * Action   : Lit le fichier DIMACS, alloue le graphe et ses (n+2) sommets.
      * Retourne : Le graphe G rempli */
@@ -49,7 +46,7 @@ int main() {
     printf("Calcul des dates au plus tot\n");
     calculer_dates_au_plus_tot(G, ordre_traitement);
 
-    printf("alcul des dates au plus tard \n");
+    printf("Calcul des dates au plus tard \n");
     calculer_dates_au_plus_tard(G, ordre_traitement);
 
     
